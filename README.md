@@ -9,7 +9,6 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/shahkoorosh/Memory-Bank-Skill/actions/workflows/ci.yml"><img src="https://github.com/shahkoorosh/Memory-Bank-Skill/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/SKILL.md-Open%20Standard-111111?style=flat-square" alt="Open SKILL.md Standard" />
   <img src="https://img.shields.io/badge/version-1.0.0-FFC799?style=flat-square&labelColor=1a1b1d" alt="Version 1.0.0" />
   <img src="https://img.shields.io/badge/Node.js-18%2B%20(zero%20deps)-339933?style=flat-square" alt="Node.js 18+ zero dependencies" />
@@ -30,26 +29,21 @@
 
 ## Installation
 
-### Universal (`npx skills`)
-```bash
-npx skills add shahkoorosh/Memory-Bank-Skill
-```
+Copy the three skill folders inside `skills/` from this package (`skills/memory-bank`, `skills/memory-bank-plan`, and `skills/memory-bank-close`) into your agent's skills directory:
 
-### Agensi.io
-Download the ready-to-upload skill pack ZIP from the [latest GitHub Release](https://github.com/shahkoorosh/Memory-Bank-Skill/releases/latest) or install directly from Agensi.io.
-
-### Manual Install
-Clone the repo and copy the three folders inside `skills/` into your agent's skills directory:
-- **Claude Code:** `~/.claude/skills/` (or `.claude/skills/` in a repo)
-- **Cursor:** `~/.cursor/skills/` (or `.cursor/skills/` in a repo)
-- **Open Standard / Multi-Agent:** `~/.agents/skills/` (or `.agents/skills/` in a repo)
+- **Claude Code:** `~/.claude/skills/` (or `.claude/skills/` in a workspace)
+- **Cursor:** `~/.cursor/skills/` (or `.cursor/skills/` in a workspace)
+- **Open Standard / Multi-Agent:** `~/.agents/skills/` (or `.agents/skills/` in a workspace)
 
 ```bash
-git clone https://github.com/shahkoorosh/Memory-Bank-Skill.git
-cp -r Memory-Bank-Skill/skills/* ~/.agents/skills/
+cp -r skills/* ~/.agents/skills/
 ```
 
-> **Using Google Antigravity?** Check out the companion native plugin [**Memory Bank for Antigravity**](https://github.com/shahkoorosh/Memory-Bank), which wraps these workflows with an automatic `SessionStart` hook and an always-on Smart Hybrid kernel.
+On Windows (PowerShell):
+
+```powershell
+Copy-Item -Path .\skills\* -Destination "$HOME\.agents\skills\" -Recurse -Force
+```
 
 ### Requirements
 - **Node.js 18+** (uses only built-in `node:fs`, `node:path`, `node:child_process`, `node:url`)
@@ -170,20 +164,10 @@ memory-bank/
 
 ---
 
-## Running Tests
-
-Zero external dependencies — runs with Node's built-in `node:test` runner across Ubuntu, macOS, and Windows (Node 18, 20, and 22):
-
-```bash
-node --test test/mb.test.mjs
-```
-
----
-
-## Repository Structure
+## Package Structure
 
 ```text
-Memory-Bank-Skill/
+memory-bank-skill-pack/
 ├── assets/
 │   └── logo.png                               # 512×512 transparent MB monogram
 ├── skills/
@@ -198,10 +182,6 @@ Memory-Bank-Skill/
 │   │   └── SKILL.md                           # Planning, risk matrix & decomposition skill
 │   └── memory-bank-close/
 │       └── SKILL.md                           # Review, verify, checkpoint & archive skill
-├── test/
-│   └── mb.test.mjs                            # Zero-dependency cross-OS test suite
-├── .github/workflows/
-│   └── ci.yml                                 # Ubuntu/macOS/Windows × Node 18/20/22 CI
 ├── LICENSE                                    # MIT License
 └── README.md
 ```
@@ -212,8 +192,6 @@ Memory-Bank-Skill/
 
 **Koorosh Ghotb**
 - Website: [kooroshghotb.dev](https://kooroshghotb.dev)
-- Repository: [github.com/shahkoorosh/Memory-Bank-Skill](https://github.com/shahkoorosh/Memory-Bank-Skill)
-- Companion Antigravity Plugin: [github.com/shahkoorosh/Memory-Bank](https://github.com/shahkoorosh/Memory-Bank)
 
 ## License
 
