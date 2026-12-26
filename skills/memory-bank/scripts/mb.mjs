@@ -28,6 +28,11 @@ const AGENTS_TEMPLATE_PATH = path.resolve(
 const SUMMARY_START = '<!-- mb:summary:start -->';
 const SUMMARY_END = '<!-- mb:summary:end -->';
 const VALID_SEVERITIES = new Set(['blocker', 'should-fix', 'nice-to-have']);
+const ACTIVE_CONTEXT_MAX_LINES = 40;
+const ACTIVE_CONTEXT_MAX_CHARS = 1500;
+const FEEDBACK_MAX_ROWS = 40;
+const FEEDBACK_MAX_CHARS = 1500;
+const BRIEFING_MAX_CHARS = 4000;
 
 // ---------------------------------------------------------------------------
 // File & text helpers
@@ -462,13 +467,13 @@ function cmdStart(positional) {
   // 3. Active context
   const activeCtxPath = path.join(mbDir, 'activeContext.md');
   if (exists(activeCtxPath)) {
-    sections.push(`## activeContext.md\n${truncateText(readText(activeCtxPath).trim(), 700)}`);
+    sections.push(`## activeContext.md\n${truncateText(readText(activeCtxPath).trim(), ACTIVE_CONTEXT_MAX_CHARS)}`);
   }
 
   // 4. Feedback (always included, capped safely at 1,500 chars)
   const feedbackPath = path.join(mbDir, 'feedback.md');
   if (exists(feedbackPath)) {
-    sections.push(`## feedback.md\n${truncateText(readText(feedbackPath).trim(), 1500)}`);
+    sections.push(`## feedback.md\n${truncateText(readText(feedbackPath).trim(), FEEDBACK_MAX_CHARS)}`);
   }
 
   // 5. Git drift
@@ -483,7 +488,7 @@ function cmdStart(positional) {
     }
   }
 
-  console.log(truncateText(sections.join('\n\n'), 4000));
+  console.log(truncateText(sections.join('\n\n'), BRIEFING_MAX_CHARS));
 }
 
 function cmdInit(positional, flags) {
@@ -572,6 +577,13 @@ function cmdSync(positional) {
     const fullPath = path.join(mbDir, normalizedRel);
     if (!exists(fullPath)) return row;
     const meta = parseTaskFileMeta(fullPath);
+    if (meta.status) {
+      const prevLower = String(row.status ?? '').trim().toLowerCase();
+      const nextLower = meta.status.trim().toLowerCase();
+      if (prevLower === 'done' && nextLower !== 'done') {
+        console.log(`WARN: Task ${row.id} regressed from "Done" in tasks/_index.md to "${meta.status}" from ${normalizedRel}.`);
+      }
+    }
     return {
       ...row,
       title: row.title || meta.title,
@@ -614,8 +626,14 @@ function cmdCheck(positional, flags) {
 
   const activeCtxPath = path.join(mbDir, 'activeContext.md');
   if (exists(activeCtxPath)) {
-    const count = readText(activeCtxPath).split('\n').length;
-    if (count > 40) warnings.push(`activeContext.md has ${count} lines (recommended max: 40).`);
+    const activeText = readText(activeCtxPath);
+    const count = activeText.split('\n').length;
+    if (count > ACTIVE_CONTEXT_MAX_LINES) {
+      warnings.push(`activeContext.md has ${count} lines (recommended max: ${ACTIVE_CONTEXT_MAX_LINES}).`);
+    }
+    if (activeText.length > ACTIVE_CONTEXT_MAX_CHARS) {
+      warnings.push(`activeContext.md has ${activeText.length} chars (session briefing truncates above ${ACTIVE_CONTEXT_MAX_CHARS}).`);
+    }
   }
   for (const docName of ['project.md', 'architecture.md']) {
     const docPath = path.join(mbDir, docName);
@@ -626,11 +644,17 @@ function cmdCheck(positional, flags) {
   }
   const feedbackPath = path.join(mbDir, 'feedback.md');
   if (exists(feedbackPath)) {
-    const fbRows = readText(feedbackPath)
+    const fbText = readText(feedbackPath);
+    const fbRows = fbText
       .split('\n')
       .map(splitMarkdownRow)
       .filter((cells) => cells && !isSeparatorRow(cells) && cells[0].toLowerCase() !== 'date');
-    if (fbRows.length > 40) warnings.push(`feedback.md has ${fbRows.length} entries (recommended max: 40; consolidate to archive).`);
+    if (fbRows.length > FEEDBACK_MAX_ROWS) {
+      warnings.push(`feedback.md has ${fbRows.length} entries (recommended max: ${FEEDBACK_MAX_ROWS}; consolidate to archive).`);
+    }
+    if (fbText.length > FEEDBACK_MAX_CHARS) {
+      warnings.push(`feedback.md has ${fbText.length} chars (session briefing truncates above ${FEEDBACK_MAX_CHARS}).`);
+    }
   }
 
   const checkDupes = (label, ids) => {
@@ -680,7 +704,7 @@ function cmdCheck(positional, flags) {
     if (meta.status && meta.status.toLowerCase() !== stLower) {
       errors.push(`Status mismatch for ${r.id}: _index.md says "${r.status}", task file says "${meta.status}". Run mb.mjs sync.`);
     }
-    if (stLower === 'done' && gitPresent) {
+    if (stLower === 'done' && gitPresent && (!targetTaskId || r.id === targetTaskId)) {
       const cp = (meta.gitCheckpoint || '').trim();
       const validSha = /^[0-9a-f]{7,40}$/i.test(cp) || cp.toLowerCase() === 'non-git';
       if (!validSha) {
