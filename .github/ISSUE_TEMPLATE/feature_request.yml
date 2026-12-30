@@ -1,0 +1,18 @@
+name: Feature Request
+description: Propose an improvement for Memory-Bank-Skill.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Proposal summary
+      description: Describe the feature, skill improvement, or agent compatibility request.
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Rationale
+      description: What problem does this solve?
+    validations:
+      required: false
