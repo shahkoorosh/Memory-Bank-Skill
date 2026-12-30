@@ -70,7 +70,7 @@ Copy-Item -Path .\skills\* -Destination "$HOME\.agents\skills\" -Recurse -Force
 ## See It in Action
 
 ### 1. Cold-Start Briefing (`mb.mjs start`)
-```text
+
 [Memory Bank Context — My App]
 
 ## Phase Summary
@@ -89,7 +89,7 @@ status:
 M src/auth/session.ts
 recent commits:
 a1b2c3d [E1.F1.T2] Add login route
-```
+
 
 ### 2. Auto-Computed `tasks/_index.md`
 `mb.mjs sync` updates the summary block automatically between `<!-- mb:summary:start -->` and `<!-- mb:summary:end -->` markers. Rendered preview:
